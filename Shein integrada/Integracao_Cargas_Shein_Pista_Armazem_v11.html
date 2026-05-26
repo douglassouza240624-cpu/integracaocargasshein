@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integração Cargas Shein / Pista --> Armazem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/libs/pptxgen.bundle.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════ LOGIN SCREEN ═══════════════════════ -->
+<div id="login-screen">
+
+  <!-- Painel esquerdo decorativo -->
+  <div id="login-side">
+    <div class="ls-brand">
+      <div class="ls-brand-icon">✈</div>
+      <div>
+        <div class="ls-brand-text">Integração Cargas Shein</div>
+        <div class="ls-brand-sub">SHEIN · CONTROLE DE PISTA</div>
+      </div>
+    </div>
+
+    <div class="ls-middle">
+      <div class="ls-headline">Controle<br>de Pista<br><span>Shein</span></div>
+      <div class="ls-desc">Sistema de rastreamento e liberação de ULDs em tempo real para o terminal de cargas do Aeroporto de Guarulhos.</div>
+    </div>
+
+    <div class="ls-stats">
+      <div class="ls-stat">
+        <div class="ls-stat-dot" style="background:var(--accent)"></div>
+        <div class="ls-stat-label">Monitoramento em tempo real</div>
+      </div>
+      <div class="ls-stat">
+        <div class="ls-stat-dot" style="background:var(--amber)"></div>
+        <div class="ls-stat-label">Alertas automáticos de espera</div>
+      </div>
+      <div class="ls-stat">
+        <div class="ls-stat-dot" style="background:var(--blue)"></div>
+        <div class="ls-stat-label">Relatórios e exportação PDF/CSV</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel direito — formulário -->
+  <div id="login-form-panel">
+    <div class="login-card">
+
+      <div class="login-card-header">
+        <div class="login-card-title">Bem-vindo</div>
+        <div class="login-card-sub">Acesse com seu usuário e senha</div>
+      </div>
+
+      <div class="login-field">
+        <label for="login-user">Usuário</label>
+        <div class="login-input-wrap">
+          <span class="fi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <input class="login-input" type="text" id="login-user" placeholder="Digite seu usuário" autocomplete="username">
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label for="login-pass">Senha</label>
+        <div class="login-input-wrap">
+          <span class="fi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          </span>
+          <input class="login-input has-eye" type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password">
+          <button class="eye-btn" type="button" onclick="toggleSenha()" id="eye-btn" title="Mostrar/ocultar senha">
+            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-error" id="login-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="login-error-msg">Usuário ou senha incorretos.</span>
+      </div>
+
+      <button class="login-btn" onclick="fazerLogin()">Entrar no sistema</button>
+
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════ APP SHELL ═══════════════════════ -->
+<div id="app-shell">
+
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <nav class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">✈</div>
+      <div>
+        <div class="sidebar-brand-text">Integração Cargas Shein</div>
+        <div class="sidebar-brand-sub">SHEIN · PISTA</div>
+      </div>
+    </div>
+
+    <!-- Nav items -->
+    <div class="sidebar-nav">
+      <div class="sidebar-section">Principal</div>
+      <button class="nav-tab active" onclick="goPage('registro')" id="nav-registro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+        <span>Registro Diário</span>
+      </button>
+      <button class="nav-tab" onclick="goPage('alertas')" id="nav-alertas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Alertas <span class="alert-pill" id="alert-pill"></span></span>
+      </button>
+      <button class="nav-tab" onclick="goPage('dashboard')" id="nav-dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <div class="sidebar-section">Dados</div>
+      <button class="nav-tab" onclick="goPage('historico')" id="nav-historico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Histórico</span>
+      </button>
+      <button class="nav-tab analista-only" onclick="goPage('analise')" id="nav-analise" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><polyline points="2 20 22 20"/></svg>
+        <span>Análise ULDs</span>
+      </button>
+      <button class="nav-tab" onclick="goPage('companhias')" id="nav-companhias">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Companhias</span>
+      </button>
+      <button class="nav-tab" onclick="goPage('usuarios')" id="nav-usuarios">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span>Usuários</span>
+      </button>
+    </div>
+
+    <!-- Footer: clock, theme, sound, user -->
+    <div class="sidebar-footer">
+      <div class="sidebar-clock" id="clock"></div>
+      <div class="sidebar-date-str" id="sidebar-date-el"></div>
+
+      <!-- Theme toggle -->
+      <button class="theme-toggle" onclick="toggleTheme()" id="theme-toggle-btn" title="Alternar modo claro/escuro">
+        <span id="theme-label">🌙 Modo Escuro</span>
+        <div class="theme-toggle-track" id="theme-track">
+          <div class="theme-toggle-thumb"></div>
+        </div>
+      </button>
+
+      <!-- Sound toggle -->
+      <button class="sound-toggle-btn" onclick="toggleSound()" id="sound-btn" title="Alerta sonoro quando ULD ultrapassa SLA">
+        <svg class="sound-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sound-icon"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+        <span class="sound-toggle-label" id="sound-label-el">Som SLA: OFF</span>
+      </button>
+
+      <!-- User menu -->
+      <div class="user-menu-wrap" style="position:relative;margin-top:6px;">
+        <button class="sidebar-user-btn" onclick="toggleUserMenu()" id="user-btn">
+          <div class="user-avatar" id="topbar-avatar"></div>
+          <div style="flex:1;min-width:0;">
+            <div class="user-name-text sidebar-user-name" id="topbar-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;"></div>
+            <div class="user-role-badge sidebar-user-role" id="topbar-role" style="display:inline-block;margin-top:2px;"></div>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;color:var(--text3);flex-shrink:0;"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="user-dropdown" id="user-dropdown" style="bottom:calc(100% + 6px);top:auto;left:0;right:0;min-width:unset;">
+          <div class="dropdown-header">
+            <div class="dropdown-username" id="dd-name"></div>
+            <div class="dropdown-email" id="dd-email"></div>
+          </div>
+          <button class="dropdown-item" onclick="openMeuPerfil()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Meu Perfil
+          </button>
+          <hr class="dropdown-divider">
+          <button class="dropdown-item danger" onclick="fazerLogout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sair
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav><!-- /sidebar -->
+
+  <!-- Main content wrapper -->
+  <div class="main-content">
+
+  <!-- TOPBAR removida — substituída pela sidebar (IDs movidos para sidebar) -->
+
+  <!-- APP BODY -->
+  <div class="app-body">
+
+    <!-- REGISTRO DIÁRIO -->
+    <div class="page active" id="page-registro">
+      <div class="page-header">
+        <div class="page-title">Registro Diário</div>
+        <div class="page-sub" id="data-hoje"></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="openModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova Carga
+        </button>
+        <button class="btn" onclick="openImportModal()" style="border-color:rgba(0,212,170,0.3);color:var(--accent);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Importar Arquivo
+        </button>
+        <select class="filter-input" id="filtro-status" onchange="renderTable()">
+          <option value="">Todos os status</option>
+          <option>Liberado</option>
+          <option>Aguardando na Pista</option>
+          <option>Não Localizado</option>
+        </select>
+        <input type="search" class="filter-input" placeholder="Buscar ULD ou companhia…" id="filtro-busca" oninput="renderTable()">
+        <div class="toolbar-right">
+          <button class="btn" onclick="exportarCSV()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar CSV
+          </button>
+          <button class="btn" onclick="openPrintModal()" style="border-color:rgba(77,158,255,0.3);color:var(--blue);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir PDF
+          </button>
+        </div>
+        <div class="live-indicator" title="Tempo de espera atualiza automaticamente a cada 30s">
+          <span class="live-dot"></span>
+          Atualizado às <span id="last-update-time">—</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:40px;">#</th>
+              <th style="width:120px;">Nº ULD</th>
+              <th style="width:100px;">Data Chegada</th>
+              <th style="width:90px;">Hr. Descida</th>
+              <th style="width:90px;">Hr. Chegada</th>
+              <th style="width:160px;">Companhia</th>
+              <th style="width:40px;">PMC</th>
+              <th style="width:40px;">PAG</th>
+              <th style="width:40px;">AKE</th>
+              <th style="width:60px;">Carr.</th>
+              <th style="width:90px;">Espera</th>
+              <th style="width:88px;" title="SLA: tempo restante até 2h">SLA 2h</th>
+              <th style="width:130px;">Status</th>
+              <th>Observações</th>
+              <th style="width:80px;"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-registro"></tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Liberado</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div> Aguardando na Pista</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Não Localizado</div>
+
+      </div>
+    </div>
+
+    <!-- ALERTAS -->
+    <div class="page" id="page-alertas">
+      <div class="page-header">
+        <div class="page-title">Alertas</div>
+        <div class="page-sub">ULDs com status "Aguardando na Pista" &middot; Atualiza a cada 30s</div>
+      </div>
+
+      <!-- Summary chips -->
+      <div class="alertas-summary-bar" id="alertas-summary-bar"></div>
+
+      <!-- Toolbar: filtros + ordenação -->
+      <div class="alertas-toolbar">
+        <button class="alertas-filter-btn active" id="af-todos"   onclick="setAlertFilter('todos')">Todos</button>
+        <button class="alertas-filter-btn f-crit"  id="af-critico" onclick="setAlertFilter('critico')">&#9888; Cr&iacute;tico (&gt;2h)</button>
+        <button class="alertas-filter-btn f-warn"  id="af-atencao" onclick="setAlertFilter('atencao')">&#9889; Aten&ccedil;&atilde;o (1&ndash;2h)</button>
+        <button class="alertas-filter-btn"          id="af-ok"      onclick="setAlertFilter('ok')">&#10003; No prazo (&lt;1h)</button>
+        <div class="alertas-sort-wrap">
+          <span>Ordenar por</span>
+          <select class="alertas-sort-select" id="alertas-sort" onchange="renderAlertas()">
+            <option value="espera">Tempo de espera</option>
+            <option value="comp">Companhia</option>
+            <option value="uld">N&ordm; ULD</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Refresh progress bar -->
+      <div class="alertas-refresh-bar">
+        <span class="live-dot"></span>
+        <span>Pr&oacute;xima atualiza&ccedil;&atilde;o em <span id="alertas-countdown">30</span>s</span>
+        <div class="alertas-refresh-progress">
+          <div class="alertas-refresh-fill" id="alertas-refresh-fill" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div id="alertas-container"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Resumo automático do registro diário</div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="dash-grid">
+        <div>
+          <div class="section-title">Por companhia</div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>Companhia</th><th>ULDs</th><th>PMC</th><th>PAG</th><th>AKE</th><th>Carr.</th></tr></thead>
+              <tbody id="tbody-dash-comp"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Tipos de carga</div>
+          <div style="position:relative;height:260px;">
+            <canvas id="chart-tipos" role="img" aria-label="Gráfico de tipos de carga"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico tempo médio de espera -->
+      <div class="dash-espera-wrap">
+        <div class="dash-espera-header">
+          <div>
+            <div class="section-title" style="margin-bottom:2px;">Tempo médio de espera por companhia</div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--mono);">Apenas ULDs com status "Aguardando na Pista" · referência: hora de chegada ou descida</div>
+          </div>
+          <div class="dash-espera-legend">
+            <span class="dash-espera-leg-item" style="color:var(--accent)"><span class="dash-espera-leg-dot" style="background:var(--accent)"></span>≤ 60 min</span>
+            <span class="dash-espera-leg-item" style="color:var(--amber)"><span class="dash-espera-leg-dot" style="background:var(--amber)"></span>60–120 min</span>
+            <span class="dash-espera-leg-item" style="color:var(--red)"><span class="dash-espera-leg-dot" style="background:var(--red)"></span>&gt; 120 min</span>
+          </div>
+        </div>
+        <div id="dash-espera-body">
+          <div class="empty" style="padding:32px 24px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:36px;height:36px;margin:0 auto 10px;display:block;opacity:.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <p>Sem cargas aguardando na pista</p>
+            <small>O gráfico aparece quando há ULDs com status "Aguardando na Pista"</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="page" id="page-historico">
+      <div class="page-header">
+        <div class="page-title">Histórico</div>
+        <div class="page-sub">Registros de dias anteriores arquivados · organizados por data</div>
+      </div>
+      <!-- Toolbar principal -->
+      <div class="toolbar">
+        <button class="btn btn-amber" onclick="arquivarDia()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          Arquivar Dia Atual
+        </button>
+        <button class="btn" onclick="expandirTodasPastas()" title="Expandir todas as pastas" style="border-color:rgba(0,212,170,0.25);color:var(--accent);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/></svg>
+          Expandir Tudo
+        </button>
+        <button class="btn" onclick="recolherTodasPastas()" title="Recolher todas as pastas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polyline points="7 11 12 6 17 11"/><polyline points="7 18 12 13 17 18"/></svg>
+          Recolher Tudo
+        </button>
+        <div class="toolbar-right">
+          <input type="search" class="filter-input" placeholder="Buscar ULD ou companhia…" id="filtro-hist" oninput="renderHistorico()" style="width:220px;">
+        </div>
+      </div>
+
+      <!-- Barra de filtro por período -->
+      <div class="hist-filter-bar">
+        <div class="hist-filter-left">
+          <span class="hist-filter-label">Período:</span>
+          <div class="hist-date-range">
+            <div class="hist-date-field">
+              <label for="hist-data-ini">De</label>
+              <input type="date" id="hist-data-ini" class="hist-date-input" onchange="renderHistorico()">
+            </div>
+            <span class="hist-date-sep">→</span>
+            <div class="hist-date-field">
+              <label for="hist-data-fim">Até</label>
+              <input type="date" id="hist-data-fim" class="hist-date-input" onchange="renderHistorico()">
+            </div>
+          </div>
+          <div class="hist-quick-btns">
+            <button class="hist-quick-btn" onclick="setHistPeriodo(0)" title="Apenas hoje">Hoje</button>
+            <button class="hist-quick-btn" onclick="setHistPeriodo(7)" title="Últimos 7 dias">7 dias</button>
+            <button class="hist-quick-btn" onclick="setHistPeriodo(30)" title="Últimos 30 dias">30 dias</button>
+            <button class="hist-quick-btn" onclick="setHistPeriodo(90)" title="Últimos 90 dias">90 dias</button>
+            <button class="hist-quick-btn hist-quick-clear" onclick="setHistPeriodo(-1)" title="Remover filtro de data">Tudo</button>
+          </div>
+        </div>
+        <div class="hist-filter-right">
+          <span class="hist-result-count" id="hist-result-count"></span>
+        </div>
+      </div>
+
+      <!-- Container de pastas por dia -->
+      <div id="hist-folders-container"></div>
+    </div>
+
+    <!-- ═══ MODAL RELATÓRIO HISTÓRICO ═══ -->
+    <div class="modal-overlay" id="modal-hist-rel-overlay" onclick="closeHistRelModalOutside(event)">
+      <div class="modal" style="max-width:680px;">
+        <div class="modal-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span id="hist-rel-modal-title">Relatório do Dia</span>
+        </div>
+
+        <div class="hist-rel-section">
+          <div class="hist-rel-section-title">Seções do Relatório</div>
+          <div class="hist-rel-grid">
+            <label class="hist-rel-check"><input type="checkbox" id="hrel-kpi" checked> KPIs resumidos</label>
+            <label class="hist-rel-check"><input type="checkbox" id="hrel-obs" checked> Coluna Observações</label>
+            <label class="hist-rel-check"><input type="checkbox" id="hrel-awb" checked> Coluna AWBs</label>
+            <label class="hist-rel-check"><input type="checkbox" id="hrel-assin" checked> Área de Assinaturas</label>
+            <label class="hist-rel-check"><input type="checkbox" id="hrel-comp"> Resumo por Companhia</label>
+            <label class="hist-rel-check"><input type="checkbox" id="hrel-sla"> Análise de SLA</label>
+          </div>
+        </div>
+
+        <div class="hist-rel-section">
+          <div class="hist-rel-section-title">Ordenação das Linhas</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="hist-rel-check" style="flex:0 0 auto;">
+              <input type="radio" name="hrel-order" value="status" checked> Por Status
+            </label>
+            <label class="hist-rel-check" style="flex:0 0 auto;">
+              <input type="radio" name="hrel-order" value="comp"> Por Companhia
+            </label>
+            <label class="hist-rel-check" style="flex:0 0 auto;">
+              <input type="radio" name="hrel-order" value="hora"> Por Hora Descida
+            </label>
+            <label class="hist-rel-check" style="flex:0 0 auto;">
+              <input type="radio" name="hrel-order" value="uld"> Por Nº ULD
+            </label>
+          </div>
+        </div>
+
+        <div class="hist-rel-preview" id="hrel-preview-box" style="height:220px;overflow:hidden;"></div>
+
+        <div class="modal-footer" style="margin-top:14px;">
+          <button class="btn btn-ghost" onclick="closeHistRelModal()">Cancelar</button>
+          <button class="btn" onclick="previewHistRel()" style="border-color:rgba(77,158,255,0.3);color:var(--blue);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Pré-visualizar
+          </button>
+          <button class="btn btn-primary" onclick="imprimirHistRel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Gerar / Imprimir
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPANHIAS -->
+    <div class="page" id="page-companhias">
+      <div class="page-header">
+        <div class="page-title">Companhias Aéreas</div>
+        <div class="page-sub">Referência de siglas e operadoras</div>
+      </div>
+      <div class="comp-grid" id="comp-grid"></div>
+    </div>
+
+    <!-- USUÁRIOS (admin only) -->
+    <div class="page" id="page-usuarios">
+      <div class="page-header">
+        <div class="page-title">Usuários do Sistema</div>
+        <div class="page-sub">Gerencie quem tem acesso ao Integração Cargas Shein / Pista --> Armazem</div>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;" id="user-stats-row"></div>
+
+      <!-- Toolbar — só visível para admin -->
+      <div class="toolbar" id="users-toolbar-admin" style="display:none;">
+        <button class="btn btn-primary" onclick="openModalUsuario()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo Usuário
+        </button>
+        <input type="search" class="filter-input" placeholder="Buscar por nome ou usuário…" id="filtro-users" oninput="renderUsuarios()">
+        <select class="filter-input" id="filtro-users-role" onchange="renderUsuarios()" style="width:160px;">
+          <option value="">Todos os perfis</option>
+          <option value="admin">Administrador</option>
+          <option value="operador">Operador</option>
+          <option value="agente">Agente</option>
+          <option value="analista">Analista</option>
+        </select>
+      </div>
+
+      <!-- Toolbar leitura — visível para não-admin -->
+      <div class="toolbar" id="users-toolbar-readonly" style="display:none;">
+        <input type="search" class="filter-input" placeholder="Buscar por nome ou usuário…" id="filtro-users-ro" oninput="renderUsuarios()">
+        <select class="filter-input" id="filtro-users-role-ro" onchange="renderUsuarios()" style="width:160px;">
+          <option value="">Todos os perfis</option>
+          <option value="admin">Administrador</option>
+          <option value="operador">Operador</option>
+          <option value="agente">Agente</option>
+          <option value="analista">Analista</option>
+        </select>
+      </div>
+
+      <div class="users-grid" id="users-grid"></div>
+    </div>
+
+    <!-- ANÁLISE ULDs — perfil Analista -->
+    <div class="page" id="page-analise">
+      <div class="page-header">
+        <div class="page-title">Análise de ULDs</div>
+        <div class="page-sub" id="analise-sub">Visão consolidada diária · semanal · mensal</div>
+      </div>
+
+      <!-- Período tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;align-items:center;">
+        <button class="analise-period-btn active" id="apb-dia"    onclick="setAnalisePeriodo('dia')"   >📅 Hoje</button>
+        <button class="analise-period-btn"        id="apb-semana" onclick="setAnalisePeriodo('semana')">📆 Esta Semana</button>
+        <button class="analise-period-btn"        id="apb-mes"    onclick="setAnalisePeriodo('mes')"   >🗓 Este Mês</button>
+        <button class="analise-period-btn"        id="apb-custom" onclick="setAnalisePeriodo('custom')">🔎 Personalizado</button>
+        <div id="analise-custom-range" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input type="date" id="analise-de"  class="hist-date-input" onchange="renderAnalise()">
+          <span style="color:var(--text3);">até</span>
+          <input type="date" id="analise-ate" class="hist-date-input" onchange="renderAnalise()">
+        </div>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" onclick="exportarAnaliseCSV()" style="border-color:rgba(0,212,170,0.3);color:var(--accent);font-size:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
+          <button class="btn" onclick="abrirModalExportAnalise('pdf')" style="border-color:rgba(255,77,77,0.35);color:var(--red);font-size:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/><polyline points="9 9 10 9 11 9"/></svg>
+            PDF
+          </button>
+          <button class="btn" onclick="abrirModalExportAnalise('pptx')" style="border-color:rgba(245,166,35,0.35);color:var(--amber);font-size:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            PowerPoint
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards Analista -->
+      <div id="analise-kpi-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:22px;"></div>
+
+      <!-- Charts row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;">
+          <div class="section-title">ULDs por Status</div>
+          <canvas id="chart-analise-status" height="200"></canvas>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;">
+          <div class="section-title">ULDs por Tipo</div>
+          <canvas id="chart-analise-tipos" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Evolução temporal -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:22px;">
+        <div class="section-title">Evolução de Entradas por Dia</div>
+        <canvas id="chart-analise-evolucao" height="100"></canvas>
+      </div>
+
+      <!-- Top Companhias -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;">
+          <div class="section-title">Top Companhias por Volume</div>
+          <canvas id="chart-analise-comp" height="220"></canvas>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;">
+          <div class="section-title">SLA — Distribuição de Tempo de Espera</div>
+          <canvas id="chart-analise-sla" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabela detalhada por companhia -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:22px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div class="section-title" style="margin:0;">Detalhamento por Companhia</div>
+          <input type="search" class="filter-input" placeholder="Filtrar companhia…" id="analise-comp-busca" oninput="renderAnaliseCompTable()" style="width:200px;font-size:12px;padding:6px 10px;">
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Companhia</th><th>Total ULDs</th><th>Liberados</th><th>Aguardando</th>
+                <th>Não Loc.</th><th>PMC</th><th>PAG</th><th>AKE</th><th>Carr.</th>
+                <th>Tempo Médio</th><th>SLA OK %</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-analise-comp"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabela completa de ULDs do período -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div class="section-title" style="margin:0;">Todos os Registros do Período</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select class="filter-input" id="analise-status-filter" onchange="renderAnaliseUldTable()" style="width:170px;font-size:12px;padding:6px 10px;">
+              <option value="">Todos os status</option>
+              <option>Liberado</option><option>Aguardando na Pista</option>
+              <option>Não Localizado</option>
+            </select>
+            <input type="search" class="filter-input" placeholder="Buscar ULD…" id="analise-uld-busca" oninput="renderAnaliseUldTable()" style="width:160px;font-size:12px;padding:6px 10px;">
+            <span id="analise-uld-count" style="font-size:11px;color:var(--text3);font-family:var(--mono);"></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th><th>ULD</th><th>Data</th><th>Hora Desc.</th><th>Cheg. Pista</th>
+                <th>Companhia</th><th>PMC</th><th>PAG</th><th>AKE</th><th>Carr.</th>
+                <th>Tempo Espera</th><th>SLA</th><th>Status</th><th>Obs.</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-analise-uld"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /page-analise -->
+
+  </div><!-- /app-body -->
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!-- ═══ MODAL CARGA ═══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      <span id="modal-title-text">Nova Carga</span>
+    </div>
+    <input type="hidden" id="edit-id">
+    <div class="modal-grid three">
+      <div class="form-group">
+        <label>Nº ULD *</label>
+        <input type="text" id="f-uld" placeholder="Ex: AKE12345LA">
+      </div>
+      <div class="form-group">
+        <label>Data de Chegada</label>
+        <input type="date" id="f-data">
+      </div>
+      <div class="form-group">
+        <label>Hora Descida</label>
+        <input type="time" id="f-hora">
+      </div>
+    </div>
+    <div class="modal-grid" style="margin-bottom:16px;">
+      <div class="form-group">
+        <label>🕐 Hora de Chegada na Pista</label>
+        <input type="time" id="f-hora-chegada" placeholder="HH:MM">
+        <small style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:4px;">Usado para calcular o tempo de espera automaticamente</small>
+      </div>
+      <div class="form-group">
+        <label>Companhia</label>
+        <select id="f-comp">
+          <option value="">Selecione a companhia…</option>
+          <optgroup label="🇧🇷 Brasil">
+            <option>LA — LATAM Airlines</option>
+            <option>G3 — Gol Linhas Aéreas</option>
+            <option>AD — Azul Linhas Aéreas</option>
+          </optgroup>
+          <optgroup label="🌎 América do Norte">
+            <option>AA — American Airlines</option>
+            <option>DL — Delta Air Lines</option>
+            <option>UA — United Airlines</option>
+            <option>5Y — Atlas Air</option>
+            <option>FX — FedEx Express</option>
+            <option>UPS — UPS Airlines</option>
+          </optgroup>
+          <optgroup label="🌎 América Latina">
+            <option>4M — LAN Cargo</option>
+            <option>CM — Copa Airlines</option>
+            <option>AV — Avianca Cargo</option>
+          </optgroup>
+          <optgroup label="🌍 Europa">
+            <option>BA — British Airways</option>
+            <option>LH — Lufthansa Cargo</option>
+            <option>AF — Air France / KLM Cargo</option>
+            <option>IB — Iberia</option>
+            <option>TP — TAP Air Portugal</option>
+            <option>AZ — ITA Airways</option>
+            <option>SK — SAS Cargo</option>
+            <option>CV — Cargolux</option>
+          </optgroup>
+          <optgroup label="🌍 Oriente Médio">
+            <option>EK — Emirates / Emirates SkyCargo</option>
+            <option>QR — Qatar Airways Cargo</option>
+            <option>EY — Etihad Cargo</option>
+            <option>SV — Saudia Cargo</option>
+            <option>TK — Turkish Airlines Cargo</option>
+          </optgroup>
+          <optgroup label="🌍 África">
+            <option>ET — Ethiopian Airlines Cargo</option>
+            <option>KQ — Kenya Airways Cargo</option>
+            <option>MS — EgyptAir Cargo</option>
+          </optgroup>
+          <optgroup label="🌏 Ásia / Pacífico">
+            <option>CX — Cathay Pacific Cargo</option>
+            <option>CA — Air China Cargo</option>
+            <option>MU — China Eastern Cargo</option>
+            <option>CZ — China Southern Cargo</option>
+            <option>CI — China Airlines Cargo</option>
+            <option>KE — Korean Air Cargo</option>
+            <option>JL — Japan Airlines Cargo</option>
+            <option>NH — ANA Cargo</option>
+            <option>SQ — Singapore Airlines Cargo</option>
+            <option>TG — Thai Airways Cargo</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;">Tipo de Carga</div>
+      <div class="check-group">
+        <label class="check-label" id="lbl-pmc"><input type="checkbox" id="f-pmc" onchange="toggleCheck('lbl-pmc','f-pmc')"> PMC</label>
+        <label class="check-label" id="lbl-pag"><input type="checkbox" id="f-pag" onchange="toggleCheck('lbl-pag','f-pag')"> PAG</label>
+        <label class="check-label" id="lbl-ake"><input type="checkbox" id="f-ake" onchange="toggleCheck('lbl-ake','f-ake')"> AKE</label>
+        <label class="check-label" id="lbl-carr"><input type="checkbox" id="f-carr" onchange="toggleCheck('lbl-carr','f-carr')"> Carretinha</label>
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="">Selecione o status…</option>
+          <option>Liberado</option><option>Aguardando na Pista</option>
+          <option>Não Localizado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Observações</label>
+        <input type="text" id="f-obs" placeholder="Ex: Observação interna">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label style="display:flex;align-items:center;justify-content:space-between;">
+        AWBs vinculados
+        <button type="button" onclick="addAwbField()" style="background:var(--accent-dim);border:1px solid rgba(0,212,170,0.3);color:var(--accent);border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--sans);">+ AWB</button>
+      </label>
+      <div id="awb-fields-wrap" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:5px;">Cada ULD pode ter múltiplos AWBs. Ex: 057-12345678</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarCarga()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Salvar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL USUÁRIO ═══ -->
+<div class="modal-overlay" id="modal-user-overlay" onclick="closeModalUserOutside(event)">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="modal-user-title">Novo Usuário</span>
+    </div>
+    <input type="hidden" id="eu-id">
+
+    <!-- Avatar preview -->
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:14px;background:var(--bg3);border-radius:var(--radius-lg);border:1px solid var(--border);">
+      <div id="eu-avatar-preview" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;background:var(--accent-dim);color:var(--accent);">?</div>
+      <div>
+        <div id="eu-avatar-nome" style="font-size:14px;font-weight:600;">Novo Usuário</div>
+        <div id="eu-avatar-role" style="font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono);">operador</div>
+      </div>
+    </div>
+
+    <div class="modal-grid full">
+      <div class="form-group">
+        <label>Nome completo *</label>
+        <input type="text" id="eu-nome" placeholder="Ex: João Silva" oninput="updateUserPreview()">
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>Usuário (login) *</label>
+        <input type="text" id="eu-user" placeholder="Ex: joao.silva">
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="eu-email" placeholder="joao@exemplo.com">
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>Telefone / Ramal</label>
+        <input type="text" id="eu-tel" placeholder="Ex: (11) 99999-9999">
+      </div>
+      <div class="form-group">
+        <label>Turno</label>
+        <select id="eu-turno">
+          <option value="">Não definido</option>
+          <option value="Manhã">Manhã</option>
+          <option value="Tarde">Tarde</option>
+          <option value="Noite">Noite</option>
+          <option value="Plantão 12h">Plantão 12h</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>Senha *</label>
+        <input type="password" id="eu-senha" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-group">
+        <label>Perfil de acesso</label>
+        <select id="eu-role" onchange="updateUserPreview()">
+          <option value="agente">Agente</option>
+          <option value="operador">Operador</option>
+          <option value="analista">Analista</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+    </div>
+    <div id="eu-senha-aviso" style="font-size:12px;color:var(--text3);margin-top:-8px;font-family:var(--mono);display:none;">
+      Deixe em branco para manter a senha atual
+    </div>
+    <div class="form-group" style="margin-top:12px;">
+      <label>Observações</label>
+      <input type="text" id="eu-obs" placeholder="Ex: Responsável pela pista 3">
+    </div>
+
+    <!-- Ativo toggle -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+      <div>
+        <div style="font-size:13px;font-weight:600;">Conta ativa</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px;">Usuários inativos não conseguem fazer login</div>
+      </div>
+      <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;">
+        <input type="checkbox" id="eu-ativo" checked style="opacity:0;width:0;height:0;">
+        <span id="eu-ativo-track" style="position:absolute;inset:0;background:var(--accent);border-radius:12px;transition:0.2s;"></span>
+        <span id="eu-ativo-thumb" style="position:absolute;left:2px;top:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:0.2s;transform:translateX(20px);"></span>
+      </label>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModalUser()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarUsuario()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Salvar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL MEU PERFIL ═══ -->
+<div class="modal-overlay" id="modal-perfil-overlay" onclick="closeModalPerfilOutside(event)">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Meu Perfil
+    </div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div id="perfil-avatar" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin:0 auto 10px;"></div>
+      <div style="font-size:16px;font-weight:600;" id="perfil-nome"></div>
+      <div style="font-size:12px;color:var(--text3);font-family:var(--mono);margin-top:2px;" id="perfil-email"></div>
+    </div>
+    <hr style="margin:16px 0;">
+    <div style="font-size:13px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;">Alterar Senha</div>
+    <div class="modal-grid full">
+      <div class="form-group">
+        <label>Nova Senha</label>
+        <input type="password" id="perfil-nova-senha" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label>Confirmar Nova Senha</label>
+        <input type="password" id="perfil-conf-senha" placeholder="Repita a nova senha">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModalPerfil()">Fechar</button>
+      <button class="btn btn-primary" onclick="salvarPerfil()">Salvar Alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL IMPORTAR EXCEL ═══ -->
+<div class="modal-overlay" id="modal-import-overlay" onclick="closeImportModalOutside(event)">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Importar Arquivo
+    </div>
+
+    <!-- Step 1: Upload -->
+    <div id="import-step-1">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px;">
+        Importe qualquer arquivo de planilha, texto, imagem ou PDF para alimentar automaticamente os registros. Após a importação, ajuste os status individualmente.
+      </div>
+
+      <!-- Format badges -->
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.xlsx</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.xls</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.xlsm</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.xlsb</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.ods</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.csv</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.tsv</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(0,212,170,0.12);color:var(--accent);border:1px solid rgba(0,212,170,0.2);">.txt</span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(77,158,255,0.12);color:var(--blue);border:1px solid rgba(77,158,255,0.2);">
+          ✦ .pdf <span style="font-size:10px;opacity:0.7;">IA</span>
+        </span>
+        <span style="font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:rgba(77,158,255,0.12);color:var(--blue);border:1px solid rgba(77,158,255,0.2);">
+          ✦ .jpg/.png <span style="font-size:10px;opacity:0.7;">IA</span>
+        </span>
+      </div>
+
+      <div class="import-drop-zone" id="import-drop-zone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>Arraste o arquivo aqui ou clique para selecionar</p>
+        <small>.xlsx · .xls · .xlsm · .xlsb · .ods · .csv · .tsv · .txt · .pdf · .jpg · .png</small>
+      </div>
+      <input type="file" id="import-file-input" accept=".xlsx,.xls,.xlsm,.xlsb,.xlt,.xltx,.xlam,.ods,.csv,.tsv,.txt,.pdf,.jpg,.jpeg,.png,.gif,.webp,.bmp" style="display:none" onchange="handleImportFile(this)">
+
+      <!-- PDF AI processing status -->
+      <div id="pdf-ai-status" style="display:none;margin-top:14px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(77,158,255,0.08);border:1px solid rgba(77,158,255,0.2);border-radius:8px;">
+          <div id="pdf-spinner" style="width:18px;height:18px;border:2px solid rgba(77,158,255,0.3);border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:13px;color:var(--blue);font-weight:600;" id="pdf-status-title">Analisando PDF com IA…</div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px;" id="pdf-status-sub">Extraindo dados de cargas do documento</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column mapping -->
+      <div id="import-mapping-area" style="display:none;margin-top:18px;">
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">Mapeamento de Colunas</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;font-family:var(--mono);">Associe as colunas da sua planilha aos campos do sistema:</div>
+        <div class="import-col-map">
+          <div class="form-group"><label>Nº ULD</label><select id="map-uld"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>Data Chegada</label><select id="map-data"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>Hora Descida</label><select id="map-hora"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>Hora Chegada na Pista</label><select id="map-hora-chegada"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>Companhia</label><select id="map-comp"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>Status</label><select id="map-status"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>PMC</label><select id="map-pmc"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>PAG</label><select id="map-pag"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>AKE</label><select id="map-ake"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>Carretinha</label><select id="map-carr"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>AWB(s)</label><select id="map-awb"><option value="">— ignorar —</option></select></div>
+          <div class="form-group"><label>Observações</label><select id="map-obs"><option value="">— ignorar —</option></select></div>
+        </div>
+        <div class="import-summary" id="import-summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="import-summary-text"></span>
+        </div>
+        <!-- Preview -->
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);margin:14px 0 8px;">Pré-visualização (5 primeiras linhas)</div>
+        <div class="import-preview-wrap table-wrap" id="import-preview-wrap"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeImportModal()">Cancelar</button>
+      <button class="btn" id="import-clear-btn" onclick="clearImportFile()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        Limpar
+      </button>
+      <button class="btn btn-primary" id="import-confirm-btn" onclick="confirmarImport()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Importar Registros
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL IMPRIMIR PDF ═══ -->
+<div class="modal-overlay" id="modal-print-overlay" onclick="closePrintModalOutside(event)">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue)"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Imprimir Relatório Diário
+    </div>
+
+    <!-- Opções de impressão -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+      <div class="form-group">
+        <label>Filtrar por Status</label>
+        <select id="print-filtro-status">
+          <option value="">Todos os status</option>
+          <option>Liberado</option>
+          <option>Aguardando na Pista</option>
+          <option>Não Localizado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ordenar por</label>
+        <select id="print-ordem">
+          <option value="entrada">Ordem de entrada</option>
+          <option value="uld">Nº ULD (A→Z)</option>
+          <option value="comp">Companhia (A→Z)</option>
+          <option value="status">Status</option>
+          <option value="hora">Hora de Descida</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:20px;margin-bottom:20px;flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" id="print-show-kpi" checked style="accent-color:var(--accent);width:15px;height:15px;">
+        Incluir resumo (KPIs)
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" id="print-show-obs" checked style="accent-color:var(--accent);width:15px;height:15px;">
+        Incluir coluna Observações
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" id="print-show-assinatura" checked style="accent-color:var(--accent);width:15px;height:15px;">
+        Incluir campo de assinatura
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" id="print-show-rodape" checked style="accent-color:var(--accent);width:15px;height:15px;">
+        Rodapé com turno e supervisor
+      </label>
+    </div>
+    <!-- Turno & Supervisor -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;padding:12px 14px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px;">Turno</div>
+        <select id="print-turno" style="width:100%;font-family:var(--sans);font-size:13px;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);padding:7px 10px;">
+          <option value="">Não informado</option>
+          <option>Manhã (06h–14h)</option>
+          <option>Tarde (14h–22h)</option>
+          <option>Noite (22h–06h)</option>
+          <option>Plantão 12h</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px;">Supervisor do Turno</div>
+        <input type="text" id="print-supervisor" placeholder="Nome do supervisor" style="width:100%;box-sizing:border-box;font-family:var(--sans);font-size:13px;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);padding:7px 10px;">
+      </div>
+    </div>
+
+    <!-- Pré-visualização miniatura -->
+    <div style="font-size:12px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">
+      Pré-visualização
+    </div>
+    <div id="print-preview-box" style="background:#fff;border-radius:8px;padding:20px;max-height:340px;overflow-y:auto;color:#111;font-size:11px;border:1px solid var(--border2);">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closePrintModal()">Cancelar</button>
+      <button class="btn" onclick="atualizarPreviewImpressao()" style="color:var(--text2);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Atualizar
+      </button>
+      <button class="btn btn-primary" onclick="executarImpressao()" style="background:var(--blue);border-color:var(--blue);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir / Salvar PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL EXPORTAR ANÁLISE (PDF / PPTX) ═══ -->
+<div class="modal-overlay" id="modal-export-analise-overlay" onclick="fecharModalExportAnalise(event)">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-title" id="export-analise-modal-title">
+      <svg id="export-analise-modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"></svg>
+      <span id="export-analise-modal-label">Exportar Relatório</span>
+    </div>
+
+    <!-- Seção de opções -->
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+
+      <!-- Título do documento -->
+      <div class="form-group">
+        <label>Título do Relatório</label>
+        <input type="text" id="export-titulo" placeholder="Ex: Relatório Semanal de ULDs — Shein GRU" style="width:100%;box-sizing:border-box;">
+      </div>
+
+      <!-- Subtítulo -->
+      <div class="form-group">
+        <label>Subtítulo / Período</label>
+        <input type="text" id="export-subtitulo" placeholder="Ex: Semana 22 · 26/05 – 01/06/2026" style="width:100%;box-sizing:border-box;">
+      </div>
+
+      <!-- Autor -->
+      <div class="modal-grid">
+        <div class="form-group">
+          <label>Analista / Autor</label>
+          <input type="text" id="export-autor" placeholder="Nome do analista" style="width:100%;box-sizing:border-box;">
+        </div>
+        <div class="form-group">
+          <label>Departamento</label>
+          <input type="text" id="export-depto" placeholder="Ex: Integração Cargas Shein / Pista --> Armazem" style="width:100%;box-sizing:border-box;">
+        </div>
+      </div>
+
+      <!-- Seções a incluir -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:10px;">Seções a incluir</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-kpis" checked style="accent-color:#b464ff;width:14px;height:14px;"> KPIs Resumo
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-status" checked style="accent-color:#b464ff;width:14px;height:14px;"> Gráfico Status
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-tipos" checked style="accent-color:#b464ff;width:14px;height:14px;"> Gráfico Tipos
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-evolucao" checked style="accent-color:#b464ff;width:14px;height:14px;"> Evolução Diária
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-comp" checked style="accent-color:#b464ff;width:14px;height:14px;"> Top Companhias
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-sla" checked style="accent-color:#b464ff;width:14px;height:14px;"> Distribuição SLA
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-tabcomp" checked style="accent-color:#b464ff;width:14px;height:14px;"> Tabela Companhias
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="exp-sec-tabula" style="accent-color:#b464ff;width:14px;height:14px;"> Tabela Completa ULDs
+          </label>
+        </div>
+      </div>
+
+      <!-- Tema de cor (só PPTX) -->
+      <div id="exp-tema-wrap">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:10px;">Tema de Cor</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="exp-tema" value="escuro" checked style="accent-color:#b464ff;"> 🌙 Escuro (GRU)
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="exp-tema" value="claro" style="accent-color:#b464ff;"> ☀️ Claro Corporativo
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="exp-tema" value="roxo" style="accent-color:#b464ff;"> 💜 Roxo Analista
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Spinner -->
+    <div id="exp-spinner" style="display:none;align-items:center;gap:10px;padding:12px 14px;background:rgba(180,100,255,0.08);border:1px solid rgba(180,100,255,0.2);border-radius:var(--radius);margin-bottom:14px;">
+      <div style="width:18px;height:18px;border:2px solid rgba(180,100,255,0.3);border-top-color:#b464ff;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;"></div>
+      <span style="font-size:13px;color:#b464ff;font-weight:600;" id="exp-spinner-msg">Gerando arquivo…</span>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-export-analise-overlay').classList.remove('open')">Cancelar</button>
+      <button class="btn btn-primary" id="exp-confirm-btn" onclick="executarExportAnalise()" style="background:#b464ff;border-color:#b464ff;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="exp-confirm-label">Gerar Arquivo</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent);flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg"></span>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
